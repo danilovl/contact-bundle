@@ -100,7 +100,8 @@ readonly class ContactMerger
     {
         $knownKeys = [];
         foreach ($primary->getValues() as $value) {
-            $knownKeys[$this->createValueKey($value)] = true;
+            $valueKey = $this->createValueKey($value);
+            $knownKeys[$valueKey] = true;
         }
 
         foreach ($other->getValues() as $value) {
@@ -155,7 +156,8 @@ readonly class ContactMerger
     {
         $knownKeys = [];
         foreach ($primary->getAddresses() as $address) {
-            $knownKeys[$this->createAddressKey($address)] = true;
+            $addressKey = $this->createAddressKey($address);
+            $knownKeys[$addressKey] = true;
         }
 
         foreach ($other->getAddresses() as $address) {
@@ -174,7 +176,8 @@ readonly class ContactMerger
             $copy->setRegion($address->getRegion());
             $copy->setPostalCode($address->getPostalCode());
             $copy->setCountry($address->getCountry());
-            $copy->setPosition($primary->getAddresses()->count());
+            $count = $primary->getAddresses()->count();
+            $copy->setPosition($count);
 
             $primary->addAddress($copy);
         }
@@ -198,7 +201,8 @@ readonly class ContactMerger
     {
         $knownKeys = [];
         foreach ($primary->getDates() as $date) {
-            $knownKeys[$this->createDateKey($date)] = true;
+            $dateKey = $this->createDateKey($date);
+            $knownKeys[$dateKey] = true;
         }
 
         foreach ($other->getDates() as $date) {
@@ -226,7 +230,8 @@ readonly class ContactMerger
         $knownKeys = [];
 
         foreach ($history as $item) {
-            $knownKeys[serialize($item)] = true;
+            $serialize = serialize($item);
+            $knownKeys[$serialize] = true;
         }
 
         foreach ($other->getWorkHistory() as $item) {
@@ -248,15 +253,18 @@ readonly class ContactMerger
         $knownKeys = [];
 
         foreach ($fields as $field) {
-            $knownKeys[$field['key']] = true;
+            $key = $field['key'];
+            $knownKeys[$key] = true;
         }
 
         foreach ($other->getCustomFields() as $field) {
-            if (isset($knownKeys[$field['key']])) {
+            $key = $field['key'];
+            if (isset($knownKeys[$key])) {
                 continue;
             }
+            $key = $field['key'];
 
-            $knownKeys[$field['key']] = true;
+            $knownKeys[$key] = true;
             $fields[] = $field;
         }
 
@@ -269,12 +277,14 @@ readonly class ContactMerger
 
         foreach ($relations as $relation) {
             $owner = $relation->getContact();
+            $isSame = $this->isSame($owner, $other);
 
-            if ($this->isSame($owner, $other)) {
+            if ($isSame) {
                 continue;
             }
+            $isSame = $this->isSame($owner, $primary);
 
-            if ($this->isSame($owner, $primary)) {
+            if ($isSame) {
                 $primary->removeValue($relation);
 
                 continue;

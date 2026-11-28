@@ -60,30 +60,6 @@ final class ContactNameFormatterTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $fields
-     */
-    private function createContact(array $fields): Contact
-    {
-        $contact = new Contact('admin');
-
-        foreach ($fields as $field => $value) {
-            match ($field) {
-                'prefix' => $contact->setPrefix($value),
-                'firstName' => $contact->setFirstName($value),
-                'lastName' => $contact->setLastName($value),
-                'suffix' => $contact->setSuffix($value),
-                'nickname' => $contact->setNickname($value),
-                'company' => $contact->setCompany($value),
-                'email' => $contact->addValue(new ContactValue(ContactValueKind::EMAIL, $value)),
-                'phone' => $contact->addValue(new ContactValue(ContactValueKind::PHONE, $value)),
-                default => throw new InvalidArgumentException($field)
-            };
-        }
-
-        return $contact;
-    }
-
-    /**
      * @return Generator<string, array{array<string, string>, string, string, string}>
      */
     public static function provideNamesCases(): Generator
@@ -129,5 +105,35 @@ final class ContactNameFormatterTest extends TestCase
             ['firstName' => 'Jane', 'phone' => '111'],
             false
         ];
+    }
+
+    /**
+     * @param array<string, string> $fields
+     */
+    private function createContact(array $fields): Contact
+    {
+        $contact = new Contact('admin');
+
+        foreach ($fields as $field => $value) {
+            match ($field) {
+                'prefix' => $contact->setPrefix($value),
+                'firstName' => $contact->setFirstName($value),
+                'lastName' => $contact->setLastName($value),
+                'suffix' => $contact->setSuffix($value),
+                'nickname' => $contact->setNickname($value),
+                'company' => $contact->setCompany($value),
+                'email' => $this->addValue($contact, ContactValueKind::EMAIL, $value),
+                'phone' => $this->addValue($contact, ContactValueKind::PHONE, $value),
+                default => throw new InvalidArgumentException($field)
+            };
+        }
+
+        return $contact;
+    }
+
+    private function addValue(Contact $contact, ContactValueKind $kind, string $value): void
+    {
+        $contactValue = new ContactValue($kind, $value);
+        $contact->addValue($contactValue);
     }
 }

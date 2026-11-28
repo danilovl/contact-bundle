@@ -224,7 +224,8 @@ class VCardParser
         $payload = $this->createEmptyPayload();
 
         foreach ($properties as $property) {
-            $label = $property->group === null ? null : $groupLabels[$property->group] ?? null;
+            $group = $property->group;
+            $label = $group === null ? null : $groupLabels[$group] ?? null;
             $payload = $this->applyProperty($payload, $property, $label);
         }
 
@@ -254,7 +255,8 @@ class VCardParser
             }
 
             $rawLabel = VCardText::unescape($property->value);
-            $labels[$property->group] = VCardLabelMap::normalizeCustomLabel($rawLabel);
+            $group = $property->group;
+            $labels[$group] = VCardLabelMap::normalizeCustomLabel($rawLabel);
         }
 
         return $labels;
@@ -414,7 +416,8 @@ class VCardParser
 
                 break;
             default:
-                $messengerLabel = VCardLabelMap::MESSENGER_PROPERTIES[$property->name] ?? null;
+                $name = $property->name;
+                $messengerLabel = VCardLabelMap::MESSENGER_PROPERTIES[$name] ?? null;
                 if ($messengerLabel !== null) {
                     $payload = $this->appendValue($payload, ContactValueKind::MESSENGER, $text, $messengerLabel, false);
 

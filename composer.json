@@ -27,6 +27,7 @@
         "symfony/security-bundle": "Personal address book per authenticated user"
     },
     "require-dev": {
+        "danilovl/phpstan-rules": "^0.0.3",
         "friendsofphp/php-cs-fixer": "^3.92.5",
         "phpstan/extension-installer": "^1.4.3",
         "phpstan/phpstan": "^2.1.33",

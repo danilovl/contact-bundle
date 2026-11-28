@@ -469,7 +469,8 @@ class Contact
 
     public function addTagEntity(ContactTag $tag): void
     {
-        if (!$this->tagEntities->contains($tag)) {
+        $contains = $this->tagEntities->contains($tag);
+        if (!$contains) {
             $this->tagEntities->add($tag);
         }
     }

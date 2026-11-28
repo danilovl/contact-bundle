@@ -58,28 +58,6 @@ final class SameOriginRequestListenerTest extends TestCase
     }
 
     /**
-     * @param array<string, string> $server
-     */
-    private function createEvent(
-        string $method,
-        ?string $route,
-        array $server,
-        int $requestType = HttpKernelInterface::MAIN_REQUEST
-    ): RequestEvent {
-        $server['HTTPS'] = 'on';
-        $server['HTTP_HOST'] = 'test.local';
-
-        $request = Request::create('https://test.local/contact/api/contacts', $method, [], [], [], $server);
-        if ($route !== null) {
-            $request->attributes->set('_route', $route);
-        }
-
-        $kernel = $this->createStub(HttpKernelInterface::class);
-
-        return new RequestEvent($kernel, $request, $requestType);
-    }
-
-    /**
      * @return Generator<string, array{array<string, string>, bool}>
      */
     public static function provideHeadersCases(): Generator
@@ -107,5 +85,27 @@ final class SameOriginRequestListenerTest extends TestCase
         yield 'foreign route' => ['POST', 'app_other', HttpKernelInterface::MAIN_REQUEST];
         yield 'no route' => ['POST', null, HttpKernelInterface::MAIN_REQUEST];
         yield 'sub request' => ['POST', self::ROUTE, HttpKernelInterface::SUB_REQUEST];
+    }
+
+    /**
+     * @param array<string, string> $server
+     */
+    private function createEvent(
+        string $method,
+        ?string $route,
+        array $server,
+        int $requestType = HttpKernelInterface::MAIN_REQUEST
+    ): RequestEvent {
+        $server['HTTPS'] = 'on';
+        $server['HTTP_HOST'] = 'test.local';
+
+        $request = Request::create('https://test.local/contact/api/contacts', $method, [], [], [], $server);
+        if ($route !== null) {
+            $request->attributes->set('_route', $route);
+        }
+
+        $kernel = $this->createStub(HttpKernelInterface::class);
+
+        return new RequestEvent($kernel, $request, $requestType);
     }
 }
