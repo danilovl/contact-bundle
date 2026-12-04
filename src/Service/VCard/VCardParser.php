@@ -544,8 +544,13 @@ class VCardParser
      * @param array<string, mixed> $payload
      * @return array<string, mixed>
      */
-    private function appendValue(array $payload, ContactValueKind $kind, string $value, ?string $label, bool $primary): array
-    {
+    private function appendValue(
+        array $payload,
+        ContactValueKind $kind,
+        string $value,
+        ?string $label,
+        bool $primary
+    ): array {
         $key = $kind->collectionKey();
 
         /** @var list<array<string, mixed>> $rows */

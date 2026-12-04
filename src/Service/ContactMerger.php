@@ -84,7 +84,8 @@ readonly class ContactMerger
             return;
         }
 
-        $primary->setNotes($primaryNotes . "\n\n" . $otherNotes);
+        $mergedNotes = $primaryNotes . "\n\n" . $otherNotes;
+        $primary->setNotes($mergedNotes);
     }
 
     private function mergeTags(Contact $primary, Contact $other): void

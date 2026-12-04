@@ -458,10 +458,15 @@ class ContactDataFactory
         $rows = $this->getRows($payload, 'workHistory');
 
         foreach ($rows as $index => $row) {
-            $company = $this->createString($row, 'company', self::LONG_LENGTH, 'workHistory.' . $index . '.company');
-            $jobTitle = $this->createString($row, 'jobTitle', self::LONG_LENGTH, 'workHistory.' . $index . '.jobTitle');
-            $startDate = $this->createMonth($row, 'startDate', 'workHistory.' . $index . '.startDate');
-            $endDate = $this->createMonth($row, 'endDate', 'workHistory.' . $index . '.endDate');
+            $companyPath = 'workHistory.' . $index . '.company';
+            $jobTitlePath = 'workHistory.' . $index . '.jobTitle';
+            $startDatePath = 'workHistory.' . $index . '.startDate';
+            $endDatePath = 'workHistory.' . $index . '.endDate';
+
+            $company = $this->createString($row, 'company', self::LONG_LENGTH, $companyPath);
+            $jobTitle = $this->createString($row, 'jobTitle', self::LONG_LENGTH, $jobTitlePath);
+            $startDate = $this->createMonth($row, 'startDate', $startDatePath);
+            $endDate = $this->createMonth($row, 'endDate', $endDatePath);
 
             if ($company === null && $jobTitle === null) {
                 continue;
@@ -469,7 +474,7 @@ class ContactDataFactory
 
             $isRangeInvalid = $startDate !== null && $endDate !== null && $endDate < $startDate;
             if ($isRangeInvalid) {
-                $this->addError('workHistory.' . $index . '.endDate', 'End date must not be before start date.');
+                $this->addError($endDatePath, 'End date must not be before start date.');
             }
 
             $result[] = new ContactWorkData($company, $jobTitle, $startDate, $endDate);

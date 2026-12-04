@@ -2,6 +2,7 @@
 
 namespace Danilovl\ContactBundle\Twig;
 
+use Danilovl\ContactBundle\Dto\ContactAssetsData;
 use Symfony\Component\Asset\Packages;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Extension\AbstractExtension;
@@ -43,12 +44,12 @@ class ContactAssetsExtension extends AbstractExtension
 
         $html = '';
 
-        foreach ($assets['css'] as $css) {
+        foreach ($assets->css as $css) {
             $url = $this->packages->getUrl($css);
             $html .= sprintf('<link rel="stylesheet" href="%s">', $url);
         }
 
-        foreach ($assets['js'] as $js) {
+        foreach ($assets->js as $js) {
             $url = $this->packages->getUrl($js);
             $html .= sprintf('<script src="%s" defer></script>', $url);
         }
@@ -56,10 +57,7 @@ class ContactAssetsExtension extends AbstractExtension
         return $html;
     }
 
-    /**
-     * @return array{css: list<string>, js: list<string>}|null
-     */
-    private function loadAssets(string $entrypointsPath): ?array
+    private function loadAssets(string $entrypointsPath): ?ContactAssetsData
     {
         $content = file_get_contents($entrypointsPath);
         if ($content === false) {
@@ -79,10 +77,7 @@ class ContactAssetsExtension extends AbstractExtension
         $css = $this->filterStrings($assets['css'] ?? []);
         $js = $this->filterStrings($assets['js'] ?? []);
 
-        return [
-            'css' => $css,
-            'js' => $js
-        ];
+        return new ContactAssetsData(css: $css, js: $js);
     }
 
     /**

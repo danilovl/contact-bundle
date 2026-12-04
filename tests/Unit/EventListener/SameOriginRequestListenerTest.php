@@ -100,6 +100,7 @@ final class SameOriginRequestListenerTest extends TestCase
         $server['HTTP_HOST'] = 'test.local';
 
         $request = Request::create('https://test.local/contact/api/contacts', $method, [], [], [], $server);
+
         if ($route !== null) {
             $request->attributes->set('_route', $route);
         }

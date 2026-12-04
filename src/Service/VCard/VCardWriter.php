@@ -71,12 +71,14 @@ class VCardWriter
     {
         $uid = $contact->getUid();
         if ($uid !== null) {
-            $this->addLine('UID:' . VCardText::escape($uid));
+            $uidLine = 'UID:' . VCardText::escape($uid);
+            $this->addLine($uidLine);
         }
 
         $updatedAt = $contact->getUpdatedAt();
         $utcUpdatedAt = $updatedAt->setTimezone(new DateTimeZone('UTC'));
-        $this->addLine('REV:' . $utcUpdatedAt->format('Ymd\THis\Z'));
+        $revLine = 'REV:' . $utcUpdatedAt->format('Ymd\THis\Z');
+        $this->addLine($revLine);
     }
 
     private function writeName(Contact $contact): void
@@ -89,19 +91,23 @@ class VCardWriter
             $contact->getSuffix()
         ];
         $escapedNameParts = array_map(VCardText::escape(...), $nameParts);
-        $this->addLine('N:' . implode(';', $escapedNameParts));
+        $nameLine = 'N:' . implode(';', $escapedNameParts);
+        $this->addLine($nameLine);
 
         $displayName = $this->nameFormatter->getDisplayName($contact);
-        $this->addLine('FN:' . VCardText::escape($displayName));
+        $displayNameLine = 'FN:' . VCardText::escape($displayName);
+        $this->addLine($displayNameLine);
 
         $nickname = $contact->getNickname();
         if ($nickname !== null) {
-            $this->addLine('NICKNAME:' . VCardText::escape($nickname));
+            $nicknameLine = 'NICKNAME:' . VCardText::escape($nickname);
+            $this->addLine($nicknameLine);
         }
 
         $birthday = $contact->getBirthday();
         if ($birthday !== null) {
-            $this->addLine('BDAY:' . $birthday);
+            $birthdayLine = 'BDAY:' . $birthday;
+            $this->addLine($birthdayLine);
         }
     }
 
@@ -115,12 +121,14 @@ class VCardWriter
             $department = VCardText::escape($department);
             $organization = $department === '' ? $company : $company . ';' . $department;
 
-            $this->addLine('ORG:' . $organization);
+            $organizationLine = 'ORG:' . $organization;
+            $this->addLine($organizationLine);
         }
 
         $jobTitle = $contact->getJobTitle();
         if ($jobTitle !== null) {
-            $this->addLine('TITLE:' . VCardText::escape($jobTitle));
+            $jobTitleLine = 'TITLE:' . VCardText::escape($jobTitle);
+            $this->addLine($jobTitleLine);
         }
     }
 
@@ -160,14 +168,17 @@ class VCardWriter
         $escapedValue = VCardText::escape($value->getValue());
 
         if ($label === null || $standardType !== null) {
-            $this->addLine($property . $typeParameter . ':' . $escapedValue);
+            $valueLine = $property . $typeParameter . ':' . $escapedValue;
+            $this->addLine($valueLine);
 
             return;
         }
 
         $group = $this->nextGroup();
-        $this->addLine($group . $property . $typeParameter . ':' . $escapedValue);
-        $this->addLine($group . 'X-ABLabel:' . VCardText::escape($label));
+        $groupValueLine = $group . $property . $typeParameter . ':' . $escapedValue;
+        $labelLine = $group . 'X-ABLabel:' . VCardText::escape($label);
+        $this->addLine($groupValueLine);
+        $this->addLine($labelLine);
     }
 
     private function writeMessenger(ContactValue $value): void
@@ -176,21 +187,26 @@ class VCardWriter
         $serviceParameter = $label === null ? '' : ';X-SERVICE-TYPE=' . $this->escapeParameter($label);
         $escapedValue = VCardText::escape($value->getValue());
 
-        $this->addLine('IMPP' . $serviceParameter . ':' . $escapedValue);
+        $messengerLine = 'IMPP' . $serviceParameter . ':' . $escapedValue;
+        $this->addLine($messengerLine);
     }
 
     private function writeLabeledValue(string $property, string $value, ?string $label): void
     {
         $escapedValue = VCardText::escape($value);
+
         if ($label === null) {
-            $this->addLine($property . ':' . $escapedValue);
+            $valueLine = $property . ':' . $escapedValue;
+            $this->addLine($valueLine);
 
             return;
         }
 
         $group = $this->nextGroup();
-        $this->addLine($group . $property . ':' . $escapedValue);
-        $this->addLine($group . 'X-ABLabel:' . VCardText::escape($label));
+        $groupValueLine = $group . $property . ':' . $escapedValue;
+        $labelLine = $group . 'X-ABLabel:' . VCardText::escape($label);
+        $this->addLine($groupValueLine);
+        $this->addLine($labelLine);
     }
 
     private function writeAddresses(Contact $contact): void
@@ -221,14 +237,17 @@ class VCardWriter
 
         if ($label === null || $standardType !== null) {
             $typeParameter = $standardType === null ? '' : ';TYPE=' . $standardType;
-            $this->addLine('ADR' . $typeParameter . ':' . $addressValue);
+            $addressLine = 'ADR' . $typeParameter . ':' . $addressValue;
+            $this->addLine($addressLine);
 
             return;
         }
 
         $group = $this->nextGroup();
-        $this->addLine($group . 'ADR:' . $addressValue);
-        $this->addLine($group . 'X-ABLabel:' . VCardText::escape($label));
+        $groupAddressLine = $group . 'ADR:' . $addressValue;
+        $labelLine = $group . 'X-ABLabel:' . VCardText::escape($label);
+        $this->addLine($groupAddressLine);
+        $this->addLine($labelLine);
     }
 
     private function writeDates(Contact $contact): void
@@ -245,25 +264,30 @@ class VCardWriter
         $label = $date->getLabel() ?? 'other';
         $group = $this->nextGroup();
 
-        $this->addLine($group . 'X-ABDATE:' . $date->getDate());
-        $this->addLine($group . 'X-ABLabel:' . VCardText::escape($label));
+        $dateLine = $group . 'X-ABDATE:' . $date->getDate();
+        $labelLine = $group . 'X-ABLabel:' . VCardText::escape($label);
+        $this->addLine($dateLine);
+        $this->addLine($labelLine);
     }
 
     private function writeOther(Contact $contact): void
     {
         $notes = $contact->getNotes();
         if ($notes !== null) {
-            $this->addLine('NOTE:' . VCardText::escape($notes));
+            $notesLine = 'NOTE:' . VCardText::escape($notes);
+            $this->addLine($notesLine);
         }
 
         $tags = $contact->getTags();
         if (count($tags) > 0) {
             $escapedTags = array_map(VCardText::escape(...), $tags);
-            $this->addLine('CATEGORIES:' . implode(',', $escapedTags));
+            $categoriesLine = 'CATEGORIES:' . implode(',', $escapedTags);
+            $this->addLine($categoriesLine);
         }
 
         if ($contact->isFavorite()) {
-            $this->addLine(self::FAVORITE_PROPERTY . ':1');
+            $favoriteLine = self::FAVORITE_PROPERTY . ':1';
+            $this->addLine($favoriteLine);
         }
 
         $this->writeProfile($contact);
@@ -272,7 +296,8 @@ class VCardWriter
         $dataUri = $photo === null ? null : DataUri::parse($photo);
         if ($dataUri !== null) {
             $photoType = $dataUri->getVCardType();
-            $this->addLine('PHOTO;ENCODING=b;TYPE=' . $photoType . ':' . $dataUri->base64);
+            $photoLine = 'PHOTO;ENCODING=b;TYPE=' . $photoType . ':' . $dataUri->base64;
+            $this->addLine($photoLine);
         }
     }
 
@@ -280,27 +305,32 @@ class VCardWriter
     {
         $gender = $contact->getGender();
         if ($gender !== null) {
-            $this->addLine('X-GENDER:' . $gender);
+            $genderLine = 'X-GENDER:' . $gender;
+            $this->addLine($genderLine);
         }
 
         $pronouns = $contact->getPronouns();
         if ($pronouns !== null) {
-            $this->addLine('X-PRONOUNS:' . VCardText::escape($pronouns));
+            $pronounsLine = 'X-PRONOUNS:' . VCardText::escape($pronouns);
+            $this->addLine($pronounsLine);
         }
 
         $language = $contact->getLanguage();
         if ($language !== null) {
-            $this->addLine('X-LANG:' . VCardText::escape($language));
+            $languageLine = 'X-LANG:' . VCardText::escape($language);
+            $this->addLine($languageLine);
         }
 
         $timezone = $contact->getTimezone();
         if ($timezone !== null) {
-            $this->addLine('TZ;VALUE=text:' . VCardText::escape($timezone));
+            $timezoneLine = 'TZ;VALUE=text:' . VCardText::escape($timezone);
+            $this->addLine($timezoneLine);
         }
 
         $customFields = $contact->getCustomFields();
         foreach ($customFields as $field) {
-            $this->addLine($field['key'] . ':' . VCardText::escape($field['value']));
+            $customFieldLine = $field['key'] . ':' . VCardText::escape($field['value']);
+            $this->addLine($customFieldLine);
         }
     }
 

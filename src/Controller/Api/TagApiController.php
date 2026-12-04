@@ -2,6 +2,7 @@
 
 namespace Danilovl\ContactBundle\Controller\Api;
 
+use Danilovl\ContactBundle\Dto\ContactTagData;
 use Danilovl\ContactBundle\Entity\ContactTag;
 use Danilovl\ContactBundle\Service\ContactTagManager;
 use Symfony\Component\HttpFoundation\{
@@ -50,15 +51,14 @@ readonly class TagApiController
         return new JsonResponse(null, Response::HTTP_NO_CONTENT);
     }
 
-    /**
-     * @return array{id: int, name: string, count: int}
-     */
-    private function normalize(ContactTag $tag): array
+    private function normalize(ContactTag $tag): ContactTagData
     {
-        return [
-            'id' => $tag->getId(),
-            'name' => $tag->getName(),
-            'count' => $tag->getContacts()->count()
-        ];
+        $contacts = $tag->getContacts();
+
+        return new ContactTagData(
+            id: $tag->getId(),
+            name: $tag->getName(),
+            count: $contacts->count()
+        );
     }
 }
