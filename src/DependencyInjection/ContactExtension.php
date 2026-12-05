@@ -28,8 +28,7 @@ class ContactExtension extends Extension implements PrependExtensionInterface
                         'is_bundle' => false,
                         'type' => 'attribute',
                         'dir' => $entityDirectory,
-                        'prefix' => 'Danilovl\ContactBundle\Entity',
-                        'alias' => 'DanilovlContact'
+                        'prefix' => 'Danilovl\ContactBundle\Entity'
                     ]
                 ]
             ]
